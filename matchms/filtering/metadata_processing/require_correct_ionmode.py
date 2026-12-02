@@ -33,13 +33,15 @@ def require_correct_ionmode(spectrum_in: SpectrumType,
     if ion_mode_to_keep not in {"positive", "negative", "both"}:
         raise ValueError("ion_mode_to_keep should be 'positive', 'negative' or 'both'")
     ion_mode = spectrum.get("ionmode")
+    unique_identifier = spectrum.get("index")
+    splash = spectrum.get("source")
     if ion_mode_to_keep == "both":
         if ion_mode in ("positive", "negative"):
             return spectrum
 
-        logger.info("Spectrum was removed since ionmode was: %s which does not match positive or negative", ion_mode)
+        logger.info("Spectrum was removed since ionmode was: %s which does not match positive or negative. unique_identifier=%s, splash=%s", ion_mode, unique_identifier, splash)
         return None
     if ion_mode == ion_mode_to_keep:
         return spectrum
-    logger.info("Spectrum was removed since ionmode was: %s which does not match %s", ion_mode, ion_mode_to_keep)
+    logger.info("Spectrum was removed since ionmode was: %s which does not match %s. unique_identifier=%s, splash=%s", ion_mode, ion_mode_to_keep, unique_identifier, splash)
     return None

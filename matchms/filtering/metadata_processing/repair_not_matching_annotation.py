@@ -97,8 +97,8 @@ def _repair_smiles_inchi(spectrum):
     inchi = spectrum.get("inchi")
     smiles_from_inchi = convert_inchi_to_smiles(inchi)
 
-    smiles_correct = _check_smiles_and_parent_mass_match(smiles, parent_mass, 0.1)
-    inchi_correct = _check_smiles_and_parent_mass_match(smiles_from_inchi, parent_mass, 0.1)
+    smiles_correct = _check_smiles_and_parent_mass_match(smiles, parent_mass, 0.1, spectrum.get('index'), spectrum.get('source'), spectrum.get('adduct'))
+    inchi_correct = _check_smiles_and_parent_mass_match(smiles_from_inchi, parent_mass, 0.1, spectrum.get('index'), spectrum.get('source'), spectrum.get('adduct'))
 
     if smiles_correct and inchi_correct:
         logger.warning("The SMILES and InChI are not matching, but both match the parent mass. "

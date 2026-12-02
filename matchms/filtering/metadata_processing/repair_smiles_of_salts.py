@@ -19,6 +19,7 @@ def repair_smiles_of_salts(spectrum_in,
     spectrum = spectrum_in.clone()
 
     smiles = spectrum.get("smiles")
+    adduct = spectrum.get("adduct")
     if smiles is None:
         return spectrum
 
@@ -30,7 +31,7 @@ def repair_smiles_of_salts(spectrum_in,
         # It is not a salt
         return spectrum
     for ion, not_used_ions in possible_ion_combinations:
-        ion_mass = get_monoisotopic_neutral_mass(ion)
+        ion_mass = get_monoisotopic_neutral_mass(ion, adduct)
         if ion_mass is None:
             continue
         mass_diff = abs(parent_mass - ion_mass)

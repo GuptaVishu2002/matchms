@@ -26,7 +26,10 @@ def repair_parent_mass_match_smiles_wrapper(spectrum_in: SpectrumType,
     for filter_function in filters_to_apply:
         if _check_smiles_and_parent_mass_match(smiles=spectrum.get("smiles"),
                                                parent_mass=spectrum.get("parent_mass"),
-                                               mass_tolerance=mass_tolerance):
+                                               mass_tolerance=mass_tolerance,
+                                               unique_identifier=spectrum.get('index'), 
+                                               splash=spectrum.get('source'), 
+                                               adduct=spectrum.get('adduct')):
             return spectrum
         spectrum = filter_function(spectrum_in=spectrum,
                                    mass_tolerance=mass_tolerance)

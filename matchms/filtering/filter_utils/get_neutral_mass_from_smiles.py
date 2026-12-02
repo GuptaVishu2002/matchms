@@ -1,7 +1,7 @@
 import logging
 from typing import Optional
 from matchms.constants import PROTON_MASS
-
+from rdkit.Chem.MolStandardize import rdMolStandardize
 
 logger = logging.getLogger("matchms")
 
@@ -26,7 +26,7 @@ else:
 rdkit_missing_message = "Conda package 'rdkit' is required for this functionality."
 
 
-def get_monoisotopic_neutral_mass(smiles: str) -> float:
+def get_monoisotopic_neutral_mass(smiles: str, adduct: str) -> float:
     """Get the monoisotopic neutral mass from a SMILES string chemical
     identifier for the described molecule.
 
@@ -39,10 +39,10 @@ def get_monoisotopic_neutral_mass(smiles: str) -> float:
     Returns:
         float: Computed monoisotopic mass.
     """
-    return _get_neutral_mass(smiles, True)
+    return _get_neutral_mass(smiles, True, adduct)
 
 
-def get_molecular_weight_neutral_mass(smiles: str) -> float:
+def get_molecular_weight_neutral_mass(smiles: str, adduct: str) -> float:
     """Get the (average) molecular weight for the isotopic distribution of the SMILES code.
 
     Args:
@@ -54,10 +54,10 @@ def get_molecular_weight_neutral_mass(smiles: str) -> float:
     Returns:
         float: Average molecular mass.
     """
-    return _get_neutral_mass(smiles, False)
+    return _get_neutral_mass(smiles, False, adduct)
 
 
-def _get_neutral_mass(smiles: str, monoisotopic: bool) -> Optional[float]:
+def _get_neutral_mass(smiles: str, monoisotopic: bool, adduct: str) -> Optional[float]:
     """Get neutral mass of molecule, either average or most abundant monoisotopic mass.
 
     Args:
@@ -80,5 +80,18 @@ def _get_neutral_mass(smiles: str, monoisotopic: bool) -> Optional[float]:
         return None
     mass = Descriptors.ExactMolWt(mol) if monoisotopic else Descriptors.MolWt(mol)
     charge = sum(atom.GetFormalCharge() for atom in mol.GetAtoms())
-    neutral_mass = mass + -charge * PROTON_MASS
+
+    if (adduct == '[M]+' and charge == 1) or (adduct == '[M]-' and charge == -1):
+    # if (adduct == '[M]+') or (adduct == '[M]-'):
+        neutral_mass = mass
+    elif (adduct == '[M]+' and charge == 0) or (adduct == '[M]-' and charge == 0):
+        logger.warning("Charge cannot be zero for smiles: %s with adduct: %s. Should be be either +1/-1", smiles, adduct)
+        return None
+    # uncharger = rdMolStandardize.Uncharger()
+    # uncharged_parent_clean_mol = uncharger.uncharge(mol)
+    # uncharged_parent_clean_charge = sum(atom.GetFormalCharge() for atom in mol.GetAtoms())
+    # if (uncharged_parent_clean_charge == charge) and charge != 0:
+    #     neutral_mass = mass
+    else:
+        neutral_mass = mass + -charge * PROTON_MASS
     return neutral_mass

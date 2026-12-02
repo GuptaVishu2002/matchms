@@ -2,6 +2,8 @@ from typing import Optional
 from matchms.filtering.filter_utils.get_neutral_mass_from_smiles import \
     get_monoisotopic_neutral_mass
 from matchms.typing import SpectrumType
+import logging
+logger = logging.getLogger("matchms")
 
 
 def require_parent_mass_match_smiles(spectrum_in: SpectrumType,
@@ -30,17 +32,19 @@ def require_parent_mass_match_smiles(spectrum_in: SpectrumType,
 
     spectrum = spectrum_in.clone()
     # Check if parent mass matches the smiles mass
-    if _check_smiles_and_parent_mass_match(spectrum.get("smiles"), spectrum.get("parent_mass"), mass_tolerance):
+    if _check_smiles_and_parent_mass_match(spectrum.get("smiles"), spectrum.get("parent_mass"), mass_tolerance, spectrum.get('index'), spectrum.get('source'), spectrum.get('adduct')):
         return spectrum
     return None
 
 
-def _check_smiles_and_parent_mass_match(smiles, parent_mass, mass_tolerance) -> bool:
+def _check_smiles_and_parent_mass_match(smiles, parent_mass, mass_tolerance, unique_identifier, splash, adduct) -> bool:
     """Returns True if smiles and parent mass are matching"""
-    smiles_mass = get_monoisotopic_neutral_mass(smiles)
+    smiles_mass = get_monoisotopic_neutral_mass(smiles, adduct)
     if smiles_mass is None or parent_mass is None:
+        logger.warning("Wrong parent mass (={} in mgf file) for SMILE {} and adduct {} which was calculated={} using matchms. unique_identifier={}, splash={}".format(parent_mass, smiles, adduct, smiles_mass, unique_identifier, splash))
         return False
     mass_difference = parent_mass - smiles_mass
     if abs(mass_difference) < mass_tolerance:
         return True
+    logger.warning("Wrong parent mass (={} in mgf file) for SMILE {} and adduct {} which was calculated={} using matchms. unique_identifier={}, splash={}".format(parent_mass, smiles, adduct, smiles_mass, unique_identifier, splash))
     return False

@@ -32,7 +32,7 @@ def repair_adduct_and_parent_mass_based_on_smiles(spectrum_in: Spectrum,
     if spectrum_in is None:
         return None
     changed_spectrum = spectrum_in.clone()
-    smiles_mass = get_monoisotopic_neutral_mass(changed_spectrum.get("smiles"))
+    smiles_mass = get_monoisotopic_neutral_mass(changed_spectrum.get("smiles"), changed_spectrum.get("adduct"))
     if smiles_mass is None:
         return spectrum_in
     parent_mass = spectrum_in.get("parent_mass")

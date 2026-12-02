@@ -15,18 +15,21 @@ def require_valid_annotation(spectrum: Spectrum):
     smiles = spectrum.get("smiles")
     inchi = spectrum.get("inchi")
     inchikey = spectrum.get("inchikey")
+    unique_identifier = spectrum.get("index")
+    splash = spectrum.get("source")
+
     if not is_valid_smiles(smiles):
-        logger.info("Removed spectrum since smiles is not valid. Incorrect smiles = %s", smiles)
+        logger.info("Removed spectrum since smiles is not valid. Incorrect smiles = %s. unique_identifier=%s, splash=%s", smiles, unique_identifier, splash)
         return None
     if not is_valid_inchikey(inchikey):
-        logger.info("Removed spectrum since inchikey is not valid. Incorrect inchikey = %s", inchikey)
+        logger.info("Removed spectrum since inchikey is not valid. Incorrect inchikey = %s. unique_identifier=%s, splash=%s", inchikey, unique_identifier, splash)
         return None
     if not is_valid_inchi(inchi):
-        logger.info("Removed spectrum since inchi is not valid. Incorrect inchi = %s", inchi)
+        logger.info("Removed spectrum since inchi is not valid. Incorrect inchi = %s. unique_identifier=%s, splash=%s", inchi, unique_identifier, splash)
         return None
     if not _check_smiles_inchi_inchikey_match(smiles, inchi, inchikey):
         logger.info("Removed spectrum since smiles, inchi and inchikey do not match. "
-                    "Smiles = %s, inchi = %s, inchikey = %s", smiles, inchi, inchikey)
+                    "Smiles = %s, inchi = %s, inchikey = %s. unique_identifier=%s, splash=%s", smiles, inchi, inchikey, unique_identifier, splash)
         return None
     return spectrum
 

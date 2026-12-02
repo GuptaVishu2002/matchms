@@ -57,7 +57,7 @@ def add_parent_mass(spectrum_in: Spectrum, estimate_from_adduct: bool = True,
                                                        estimate_from_charge=estimate_from_charge)
 
     if parent_mass is None:
-        parent_mass = get_monoisotopic_neutral_mass(spectrum_in.get("smiles"))
+        parent_mass = get_monoisotopic_neutral_mass(spectrum_in.get("smiles"), spectrum_in.get("adduct"))
 
     if parent_mass is None:
         logger.warning("Not sufficient spectrum metadata to derive parent mass.")

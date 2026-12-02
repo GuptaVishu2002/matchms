@@ -23,10 +23,11 @@ def repair_parent_mass_is_molar_mass(spectrum_in: Spectrum, mass_tolerance: floa
 
     parent_mass = spectrum.get("parent_mass")
     smiles = spectrum.get("smiles")
+    adduct = spectrum.get("adduct")
     if smiles is None or parent_mass is None:
         return spectrum_in
     # Check if the parent mass is close to the molecular weight
-    smiles_molecular_weight = get_molecular_weight_neutral_mass(smiles)
+    smiles_molecular_weight = get_molecular_weight_neutral_mass(smiles, adduct)
     if smiles_molecular_weight is None:
         return spectrum_in
     mass_difference = parent_mass - smiles_molecular_weight
@@ -34,7 +35,7 @@ def repair_parent_mass_is_molar_mass(spectrum_in: Spectrum, mass_tolerance: floa
         # The parent mass is not close to the molecular weight
         return spectrum_in
 
-    correct_mass = get_monoisotopic_neutral_mass(smiles)
+    correct_mass = get_monoisotopic_neutral_mass(smiles, adduct)
     spectrum.set("parent_mass", correct_mass)
     logger.info("Parent mass was molar mass instead of monoisotopic mass corrected from %s to %s",
                 parent_mass, correct_mass)
